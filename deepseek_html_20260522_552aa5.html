@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irregular Verbs</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(135deg, #1a472a, #0e2a1a);
+            font-family: system-ui, sans-serif;
+            padding: 15px;
+        }
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .stat {
+            background: rgba(0,0,0,0.4);
+            border-radius: 50px;
+            padding: 8px;
+            text-align: center;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .stat span {
+            background: #f4a261;
+            color: #1a472a;
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-left: 5px;
+        }
+        .card {
+            background: white;
+            border-radius: 32px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .card-inner {
+            padding: 35px 20px;
+            text-align: center;
+        }
+        .v1 {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1a472a;
+        }
+        .answers {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9c46a;
+        }
+        .answers.show {
+            display: block;
+        }
+        .v2-block, .v3-block {
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+        .v2-block { background: #e8f5e9; }
+        .v3-block { background: #fff8e1; }
+        .v2-val { color: #2e7d32; font-size: 24px; font-weight: bold; }
+        .v3-val { color: #f57c00; font-size: 24px; font-weight: bold; }
+        .hint {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 15px;
+        }
+        .input-area {
+            background: rgba(255,255,255,0.1);
+            border-radius: 28px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 60px;
+            text-align: center;
+            background: white;
+            margin-bottom: 12px;
+        }
+        .check-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #e9c46a;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+        .feedback {
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 60px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .fb-correct { background: rgba(46,204,113,0.3); color: #a7e9af; }
+        .fb-wrong { background: rgba(231,76,60,0.3); color: #ffb3b0; }
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .action-btn {
+            padding: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+        .know { background: #2ecc71; color: white; }
+        .dontknow { background: #e67e22; color: white; }
+        .reset { background: #7f8c8d; color: white; }
+        .counter {
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            padding: 6px 16px;
+            border-radius: 50px;
+            color: white;
+            display: inline-block;
+        }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="stats">
+        <div class="stat">📚 Всего <span id="totalCount">0</span></div>
+        <div class="stat">✅ Освоено <span id="masteredCount">0</span></div>
+        <div class="stat">🔄 Осталось <span id="remainingCount">0</span></div>
+    </div>
+
+    <div class="card" id="card">
+        <div class="card-inner">
+            <div class="v1" id="v1Word">become</div>
+            <div class="answers" id="answersBlock">
+                <div class="v2-block">📖 V2: <span class="v2-val" id="v2Answer">became</span></div>
+                <div class="v3-block">🎓 V3: <span class="v3-val" id="v3Answer">become</span></div>
+            </div>
+            <div class="hint">👇 Нажми на карточку</div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="v2Input" placeholder="Past Simple (V2)">
+        <input type="text" id="v3Input" placeholder="Past Participle (V3)">
+        <button class="check-btn" id="checkBtn">✅ Проверить</button>
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <div class="actions">
+        <button class="action-btn know" id="knowBtn">✅ Знаю</button>
+        <button class="action-btn dontknow" id="dontKnowBtn">🔄 Не знаю</button>
+        <button class="action-btn reset" id="resetBtn">🔄 Сброс</button>
+    </div>
+
+    <div class="text-center">
+        <div class="counter" id="counterDisplay"></div>
+    </div>
+</div>
+
+<script>
+    const allVerbs = [
+        { v1: "become", v2: "became", v3: "become" },
+        { v1: "come", v2: "came", v3: "come" },
+        { v1: "run", v2: "ran", v3: "run" },
+        { v1: "blow", v2: "blew", v3: "blown" },
+        { v1: "draw", v2: "drew", v3: "drawn" },
+        { v1: "fly", v2: "flew", v3: "flown" },
+        { v1: "grow", v2: "grew", v3: "grown" },
+        { v1: "know", v2: "knew", v3: "known" },
+        { v1: "throw", v2: "threw", v3: "thrown" },
+        { v1: "tear", v2: "tore", v3: "torn" },
+        { v1: "wear", v2: "wore", v3: "worn" },
+        { v1: "break", v2: "broke", v3: "broken" },
+        { v1: "choose", v2: "chose", v3: "chosen" },
+        { v1: "freeze", v2: "froze", v3: "frozen" },
+        { v1: "speak", v2: "spoke", v3: "spoken" },
+        { v1: "steal", v2: "stole", v3: "stolen" },
+        { v1: "begin", v2: "began", v3: "begun" },
+        { v1: "drink", v2: "drank", v3: "drunk" },
+        { v1: "ring", v2: "rang", v3: "rung" },
+        { v1: "sing", v2: "sang", v3: "sung" },
+        { v1: "sink", v2: "sank", v3: "sunk" },
+        { v1: "swim", v2: "swam", v3: "swum" },
+        { v1: "bite", v2: "bit", v3: "bitten" },
+        { v1: "drive", v2: "drove", v3: "driven" },
+        { v1: "ride", v2: "rode", v3: "ridden" },
+        { v1: "rise", v2: "rose", v3: "risen" },
+        { v1: "write", v2: "wrote", v3: "written" },
+        { v1: "be", v2: "was/were", v3: "been" },
+        { v1: "eat", v2: "ate", v3: "eaten" },
+        { v1: "fall", v2: "fell", v3: "fallen" },
+        { v1: "forgive", v2: "forgave", v3: "forgiven" },
+        { v1: "give", v2: "gave", v3: "given" },
+        { v1: "mistake", v2: "mistook", v3: "mistaken" },
+        { v1: "see", v2: "saw", v3: "seen" },
+        { v1: "shake", v2: "shook", v3: "shaken" },
+        { v1: "take", v2: "took", v3: "taken" },
+        { v1: "do", v2: "did", v3: "done" },
+        { v1: "forget", v2: "forgot", v3: "forgotten" },
+        { v1: "get", v2: "got", v3: "gotten" },
+        { v1: "go", v2: "went", v3: "gone" },
+        { v1: "lie", v2: "lay", v3: "lain" },
+        { v1: "prove", v2: "proved", v3: "proven" },
+        { v1: "show", v2: "showed", v3: "shown" }
+    ];
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    let verbs = shuffleArray([...allVerbs]);
+    let mastered = new Array(verbs.length).fill(false);
+    let currentIndex = 0;
+    let answerShown = false;
+
+    const v1El = document.getElementById('v1Word');
+    const answersBlock = document.getElementById('answersBlock');
+    const v2AnswerEl = document.getElementById('v2Answer');
+    const v3AnswerEl = document.getElementById('v3Answer');
+    const v2Input = document.getElementById('v2Input');
+    const v3Input = document.getElementById('v3Input');
+    const feedbackEl = document.getElementById('feedback');
+    const totalSpan = document.getElementById('totalCount');
+    const masteredSpan = document.getElementById('masteredCount');
+    const remainingSpan = document.getElementById('remainingCount');
+    const counterEl = document.getElementById('counterDisplay');
+
+    function updateStats() {
+        const masteredCount = mastered.filter(v => v === true).length;
+        totalSpan.innerText = verbs.length;
+        masteredSpan.innerText = masteredCount;
+        remainingSpan.innerText = verbs.length - masteredCount;
+        counterEl.innerText = `📌 ${currentIndex+1}/${verbs.length} | ✅ ${masteredCount}`;
+    }
+
+    function renderCard() {
+        const verb = verbs[currentIndex];
+        v1El.innerText = verb.v1;
+        answersBlock.classList.remove('show');
+        answerShown = false;
+        v2Input.value = '';
+        v3Input.value = '';
+        feedbackEl.innerHTML = '';
+        feedbackEl.className = 'feedback';
+        updateStats();
+    }
+
+    function showAnswer() {
+        if (answerShown) return;
+        const verb = verbs[currentIndex];
+        v2AnswerEl.innerText = verb.v2;
+        v3AnswerEl.innerText = verb.v3;
+        answersBlock.classList.add('show');
+        answerShown = true;
+    }
+
+    function checkAnswer() {
+        const verb = verbs[currentIndex];
+        const userV2 = v2Input.value.trim().toLowerCase();
+        const userV3 = v3Input.value.trim().toLowerCase();
+        
+        let v2ok = (userV2 === verb.v2.toLowerCase());
+        let v3ok = (userV3 === verb.v3.toLowerCase());
+        
+        if (verb.v1 === 'be' && (userV2 === 'was' || userV2 === 'were')) v2ok = true;
+        
+        if (v2ok && v3ok) {
+            feedbackEl.innerHTML = '✅ Правильно! Нажмите «Знаю»';
+            feedbackEl.className = 'feedback fb-correct';
+        } else {
+            let msg = '❌ Ошибка: ';
+            if (!v2ok) msg += `V2 = ${verb.v2} `;
+            if (!v3ok) msg += `V3 = ${verb.v3}`;
+            feedbackEl.innerHTML = msg;
+            feedbackEl.className = 'feedback fb-wrong';
+            if (!answerShown) showAnswer();
+        }
+    }
+
+    function nextCard() {
+        for (let i = 1; i <= verbs.length; i++) {
+            let idx = (currentIndex + i) % verbs.length;
+            if (!mastered[idx]) {
+                currentIndex = idx;
+                renderCard();
+                return;
+            }
+        }
+        alert('🎉 Поздравляю! Все глаголы выучены!');
+    }
+
+    function markKnown() {
+        mastered[currentIndex] = true;
+        nextCard();
+    }
+
+    function markUnknown() {
+        nextCard();
+    }
+
+    function resetAll() {
+        verbs = shuffleArray([...allVerbs]);
+        mastered.fill(false);
+        currentIndex = 0;
+        renderCard();
+        feedbackEl.innerHTML = '🔄 Сброшено!';
+        setTimeout(() => { if (feedbackEl.innerHTML === '🔄 Сброшено!') feedbackEl.innerHTML = ''; }, 1500);
+    }
+
+    document.getElementById('card').addEventListener('click', showAnswer);
+    document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+    document.getElementById('knowBtn').addEventListener('click', () => { if (!answerShown) showAnswer(); markKnown(); });
+    document.getElementById('dontKnowBtn').addEventListener('click', () => { if (!answerShown) showAnswer(); markUnknown(); });
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+    renderCard();
+</script>
+</body>
+</html>
